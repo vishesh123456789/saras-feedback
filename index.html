@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback for Saras</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --error-color: #ef4444;
+            --success-color: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 500px;
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            color: var(--text-main);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Robot Avatar - USING EMOJI */
+        .avatar {
+            width: 80px;
+            height: 80px;
+            background: #e0e7ff; /* Light blue circle */
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem auto;
+            
+            /* Emoji Styling */
+            font-size: 3.5rem; 
+            line-height: 1;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .label {
+            display: block;
+            color: var(--text-main);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* Star Rating */
+        .rating-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .star {
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            fill: #cbd5e1; /* Gray by default */
+            transition: fill 0.2s, transform 0.1s;
+        }
+
+        .star.active {
+            fill: #fbbf24; /* Gold */
+        }
+
+        .star:hover {
+            transform: scale(1.1);
+        }
+
+        /* Tags */
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tag-checkbox {
+            display: none;
+        }
+
+        .tag-label {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #f1f5f9;
+            border: 1px solid transparent;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tag-checkbox:checked + .tag-label {
+            background: #eff6ff;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .submit-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid #ffffff;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: none;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Success/Error States */
+        .success-message {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s;
+        }
+
+        .success-icon {
+            color: var(--success-color);
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .error-msg {
+            color: var(--error-color);
+            font-size: 0.8rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainContainer">
+        <div class="success-message" id="successMessage">
+            <div class="success-icon">✓</div>
+            <h2>Thank You!</h2>
+            <p style="color: var(--text-muted); margin-top: 0.5rem;">Your feedback helps Saras get smarter every day.</p>
+            <button class="submit-btn" onclick="resetForm()" style="margin-top: 1.5rem; background-color: var(--bg-color); color: var(--text-main); border: 1px solid var(--border-color);">Submit Another</button>
+        </div>
+
+        <div id="formContent">
+            <div class="header">
+                <div class="avatar">🤖</div>
+                <h1>How was your experience?</h1>
+                <p>Help us improve Saras's performance.</p>
+            </div>
+
+            <form id="feedbackForm" onsubmit="handleSubmit(event)">
+                
+                <div class="form-group">
+                    <label class="label" for="userName">Your Name</label>
+                    <input type="text" id="userName" placeholder="Enter your name" required>
+                </div>
+
+                <div class="form-group" style="text-align: center;">
+                    <label class="label">Overall Rating</label>
+                    <div class="rating-container" id="starContainer">
+                        <svg class="star" data-value="1" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="star" data-value="2" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="star" data-value="3" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="star" data-value="4" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="star" data-value="5" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                    </div>
+                    <input type="hidden" id="ratingValue">
+                    <div id="ratingError" class="error-msg">Please select a star rating</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="label">What is this about? (Optional)</label>
+                    <div class="tags-container">
+                        <input type="checkbox" id="nav" class="tag-checkbox" value="Navigation">
+                        <label for="nav" class="tag-label">Navigation</label>
+
+                        <input type="checkbox" id="voice" class="tag-checkbox" value="Voice Command">
+                        <label for="voice" class="tag-label">Voice Commands</label>
+
+                        <input type="checkbox" id="obj" class="tag-checkbox" value="Object Detection">
+                        <label for="obj" class="tag-label">Object Detection</label>
+
+                        <input type="checkbox" id="perf" class="tag-checkbox" value="Performance">
+                        <label for="perf" class="tag-label">Speed/Lag</label>
+                        
+                        <input type="checkbox" id="batt" class="tag-checkbox" value="Battery">
+                        <label for="batt" class="tag-label">Battery Life</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="label" for="comments">Details</label>
+                    <textarea id="comments" placeholder="Describe your experience with Saras..."></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <span class="btn-text">Submit Feedback</span>
+                    <div class="spinner"></div>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- STAR RATING LOGIC ---
+        const stars = document.querySelectorAll('.star');
+        const ratingInput = document.getElementById('ratingValue');
+        const ratingError = document.getElementById('ratingError');
+
+        stars.forEach(star => {
+            star.addEventListener('click', () => {
+                const value = star.getAttribute('data-value');
+                ratingInput.value = value;
+                ratingError.style.display = 'none'; // Hide error
+                updateStars(value);
+            });
+        });
+
+        function updateStars(value) {
+            stars.forEach(star => {
+                const starValue = star.getAttribute('data-value');
+                if (starValue <= value) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        // --- SUBMISSION LOGIC ---
+        async function handleSubmit(e) {
+            e.preventDefault();
+            
+            // 1. Validation
+            if (!ratingInput.value) {
+                ratingError.style.display = 'block';
+                return;
+            }
+
+            // 2. Gather Data
+            const formData = {
+                name: document.getElementById('userName').value,
+                rating: ratingInput.value,
+                categories: Array.from(document.querySelectorAll('.tag-checkbox:checked')).map(cb => cb.value),
+                comments: document.getElementById('comments').value,
+                timestamp: new Date().toISOString()
+            };
+
+            // 3. UI: Show Loading State
+            const btn = document.getElementById('submitBtn');
+            const btnText = btn.querySelector('.btn-text');
+            const spinner = btn.querySelector('.spinner');
+
+            btn.disabled = true;
+            btnText.style.display = 'none';
+            spinner.style.display = 'block';
+
+            try {
+                // 4. Send to Backend
+                const response = await fetch('http://localhost:3000/api/feedback/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    // Success! Show Thank You screen
+                    document.getElementById('formContent').classList.add('hidden');
+                    document.getElementById('successMessage').style.display = 'block';
+                } else {
+                    const errorData = await response.json();
+                    alert("Server Error: " + (errorData.details || "Unknown error"));
+                }
+            } catch (error) {
+                console.error("Connection Error:", error);
+                alert("Could not connect to the server. Is 'node server.js' running?");
+            } finally {
+                // Reset Button State
+                btn.disabled = false;
+                btnText.style.display = 'block';
+                spinner.style.display = 'none';
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('feedbackForm').reset();
+            updateStars(0);
+            ratingInput.value = '';
+            document.getElementById('formContent').classList.remove('hidden');
+            document.getElementById('successMessage').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

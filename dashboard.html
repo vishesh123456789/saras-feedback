@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saras Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --primary: #6366f1; --bg: #f8fafc; --text-main: #1e293b; --text-light: #64748b; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); margin: 0; padding: 0; color: var(--text-main); }
+        .hero { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); padding: 40px 20px 80px; color: white; text-align: center; }
+        .hero h1 { margin: 0; font-size: 2rem; font-weight: 700; }
+        .hero p { opacity: 0.9; margin-top: 8px; }
+        .container { max-width: 1000px; margin: -50px auto 40px; padding: 0 20px; position: relative; z-index: 10; }
+        .refresh-btn { background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.4); color: white; padding: 8px 16px; border-radius: 20px; cursor: pointer; backdrop-filter: blur(4px); margin-top: 15px; }
+        .refresh-btn:hover { background: rgba(255, 255, 255, 0.3); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 24px; }
+        .card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; }
+        .card-header { border-bottom: 1px solid #f1f5f9; padding-bottom: 15px; margin-bottom: 20px; }
+        .card-title { font-size: 0.9rem; text-transform: uppercase; font-weight: 600; color: var(--text-light); margin: 0; }
+        .rating-wrapper { text-align: center; padding: 10px 0; }
+        .big-score { font-size: 4.5rem; font-weight: 800; line-height: 1; }
+        .star-row { color: #fbbf24; font-size: 1.5rem; margin: 10px 0; letter-spacing: 2px; }
+        .feed-list { display: flex; flex-direction: column; gap: 15px; }
+        .feed-item { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; }
+        .feed-top { display: flex; justify-content: space-between; }
+        .feed-name { font-weight: 700; font-size: 0.95rem; }
+        .feed-date { font-size: 0.75rem; color: var(--text-light); }
+        .feed-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tag { font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+        .tag.blue { background: #dbeafe; color: #1e40af; }
+        .tag.purple { background: #f3e8ff; color: #6b21a8; }
+        .tag.green { background: #dcfce7; color: #166534; }
+        .tag.red { background: #fee2e2; color: #991b1b; }
+        .tag.gray { background: #e5e7eb; color: #374151; }
+        .feed-msg { font-size: 0.9rem; color: #475569; font-style: italic; }
+        .empty-chart { height: 200px; display: flex; align-items: center; justify-content: center; color: var(--text-light); flex-direction: column; }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>🤖 Saras Command Center</h1>
+        <p>Real-time performance analytics</p>
+        <button class="refresh-btn" onclick="location.reload()">↻ Refresh Data</button>
+    </div>
+
+    <div class="container">
+        <div class="grid">
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">Satisfaction Score</h3></div>
+                <div class="rating-wrapper">
+                    <div class="big-score" id="avgScore">--</div>
+                    <div class="star-row" id="starRow">☆☆☆☆☆</div>
+                    <span style="font-size: 0.9rem; color: #64748b; background: #f1f5f9; padding: 4px 12px; border-radius: 20px;">Average Rating</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">Issue Breakdown</h3></div>
+                <div style="height: 200px; position: relative;">
+                    <div id="emptyState" class="empty-chart" style="display: none;">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">📊</div>
+                        <p>No categories tagged yet.</p>
+                    </div>
+                    <canvas id="myChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Live Feed</h3></div>
+            <div id="feedList" class="feed-list">
+                <p style="text-align:center; color:#94a3b8;">Connecting...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getTagColor(text) {
+            text = text.toLowerCase();
+            if (text.includes('nav')) return 'blue';
+            if (text.includes('voice')) return 'purple';
+            if (text.includes('object') || text.includes('detect')) return 'green';
+            if (text.includes('batt') || text.includes('speed')) return 'red';
+            return 'gray';
+        }
+
+        async function initDashboard() {
+            try {
+                const res = await fetch('http://localhost:3000/api/feedback');
+                const data = await res.json();
+
+                if (!data || data.length === 0) {
+                    document.getElementById('feedList').innerHTML = '<p style="text-align:center;">No data found.</p>';
+                    return;
+                }
+
+                // 1. Avg Rating
+                const avg = (data.reduce((sum, d) => sum + d.rating, 0) / data.length).toFixed(1);
+                document.getElementById('avgScore').innerText = avg;
+                const fullStars = Math.round(avg);
+                document.getElementById('starRow').innerText = '★'.repeat(fullStars) + '☆'.repeat(5 - fullStars);
+
+                // 2. Process Categories (THE FIX IS HERE)
+                const counts = {};
+                let hasData = false;
+
+                data.forEach(d => {
+                    let cats = d.categories;
+
+                    // FIX: If it is a string (like in your database), convert it to a real list
+                    if (typeof cats === 'string') {
+                        try {
+                            cats = JSON.parse(cats);
+                        } catch (e) {
+                            cats = []; // If it's broken text, ignore it
+                        }
+                    }
+
+                    if (cats && Array.isArray(cats)) {
+                        cats.forEach(c => {
+                            counts[c] = (counts[c] || 0) + 1;
+                            hasData = true;
+                        });
+                    }
+                });
+
+                // 3. Render Chart
+                if (!hasData) {
+                    document.getElementById('myChart').style.display = 'none';
+                    document.getElementById('emptyState').style.display = 'flex';
+                } else {
+                    new Chart(document.getElementById('myChart'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: Object.keys(counts),
+                            datasets: [{
+                                data: Object.values(counts),
+                                backgroundColor: ['#6366f1', '#a855f7', '#10b981', '#f43f5e', '#f59e0b'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            maintainAspectRatio: false,
+                            plugins: { legend: { position: 'right', labels: { usePointStyle: true } } },
+                            cutout: '70%'
+                        }
+                    });
+                }
+
+                // 4. Render List
+                const list = document.getElementById('feedList');
+                list.innerHTML = '';
+                
+                data.slice(0, 8).forEach(item => {
+                    // Apply the same FIX here for the list tags
+                    let cats = item.categories;
+                    if (typeof cats === 'string') {
+                        try { cats = JSON.parse(cats); } catch(e) { cats = []; }
+                    }
+
+                    let tagsHtml = '';
+                    if (cats && Array.isArray(cats)) {
+                        tagsHtml = cats.map(c => `<span class="tag ${getTagColor(c)}">${c}</span>`).join('');
+                    }
+
+                    list.innerHTML += `
+                        <div class="feed-item">
+                            <div class="feed-top">
+                                <span class="feed-name">${item.name} <span style="color:#fbbf24; margin-left:5px;">${item.rating}★</span></span>
+                                <span class="feed-date">${new Date(item.created_at).toLocaleDateString()}</span>
+                            </div>
+                            <div class="feed-tags">${tagsHtml}</div>
+                            <div class="feed-msg">"${item.comments}"</div>
+                        </div>
+                    `;
+                });
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('feedList').innerHTML = '<p style="text-align:center; color:red;">Server offline.</p>';
+            }
+        }
+
+        initDashboard();
+    </script>
+</body>
+</html>
